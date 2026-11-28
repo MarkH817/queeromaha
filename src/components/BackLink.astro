@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'astro/types'
 import { Icon } from 'astro-icon/components'
 
 interface Props extends HTMLAttributes<'a'> {}
-const { class: className, href = '/friends', ...attrs } = Astro.props
+const { class: className, href = '/social', ...attrs } = Astro.props
 ---
 
 <a class:list={["back-link", className]} {href} {...attrs}>

@@ -57,3 +57,6 @@ npm-debug.log*
 
 # TypeScript
 *.tsbuildinfo
+.env*
+
+fnox.local.toml
