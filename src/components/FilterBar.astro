@@ -99,9 +99,10 @@ const tags = Object.entries(
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.15rem 0.5rem;
+    padding: 0.3rem 0.7rem;
+    line-height: 1.25;
     border-radius: 999px;
-    background: #f9f5ff;
+    background: linear-gradient(#fff, #f3ecff);
     border: 1px solid #ddd6fe;
     color: #6d28d9;
     font-size: 0.78rem;
@@ -112,15 +113,19 @@ const tags = Object.entries(
     svg {
       flex: none;
     }
-    /* The row wraps (never scrolls sideways) so every tag, including the
-       last "Online" pill, is visible at 320px; slightly smaller pills keep
-       it to as few rows as possible. */
+    /* The tag row must stay on one row at every phone width. Sizes below
+       are in em so the whole pill (padding, icon, gap) scales with the
+       font, which shrinks with the viewport until all five fit in the
+       viewport minus the 1.25rem side gutters. The 30.5 divisor is the
+       row's width in em with a little slack. */
     @media (max-width: 480px) {
-      padding: 0.1rem 0.4rem;
-      font-size: 0.72rem;
-      gap: 0.2rem;
+      padding: 0.3em 0.5em;
+      font-size: min(0.72rem, calc((100vw - 2.5rem) / 30.5));
+      gap: 0.25em;
     }
-    box-shadow: 0 2px 0 #ddd6fe;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 3px 0 #c4b5fd;
     @media (prefers-reduced-motion: no-preference) {
       transition:
         background 0.15s,
@@ -155,10 +160,12 @@ const tags = Object.entries(
       cursor: not-allowed;
     }
     @media (prefers-color-scheme: dark) {
-      background: var(--dm-dusk);
       border-color: rgba(196, 181, 253, 0.3);
       color: var(--dm-glow);
-      box-shadow: 0 2px 0 rgba(196, 181, 253, 0.25);
+      background: linear-gradient(rgba(196, 181, 253, 0.16), var(--dm-dusk));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 3px 0 rgba(196, 181, 253, 0.3);
       &:hover,
       &:focus {
         background: rgba(196, 181, 253, 0.12);
