@@ -343,11 +343,14 @@ items:
   - name: Green Line Cafe
     public: true
     description: Breakfast, lunch and grab-and-go from the Blue Line Coffee folks, with a big covered patio.
+    links:
+      - label: Instagram
+        url: https://instagram.com/greenlinecafe
     location:
       street: 1540 N Saddle Creek Rd
       city: Omaha
       neighborhood: Midtown
-    notes: Tara has not been yet, but near-guaranteed chill given Blue Line ownership.
+    notes: Has vegan breakfast burritos
   - name: Astute Coffee
     public: true
     description: Authentic space for comrades and coffee
