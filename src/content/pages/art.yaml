@@ -520,7 +520,7 @@ items:
       - label: Website
         url: https://poetrymenu.com/
     recurring_events:
-      - summary: Poetry Night — Reading Room
+      - summary: Poetry Night - Reading Room
         rrule: FREQ=MONTHLY;BYDAY=1FR
         dtstart: "20251107"
         time: 18:30
