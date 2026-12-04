@@ -51,6 +51,10 @@ main {
     }
     @media (max-width: 768px) {
         max-width: 100%;
+        /* width: 100% plus side margins overflows the viewport by the
+           margins' sum (a sideways scrollbar); auto lets the flex column
+           stretch main to fit between them. */
+        width: auto;
         margin: 0 0.5rem 0.5rem 0.5rem;
         padding: 1rem;
         border-radius: 8px;
@@ -75,6 +79,22 @@ footer {
     gap: 0;
 }
 
+/* scripts/footerFixed.ts adds .footer-fixed to <html> and keeps
+   --footer-height in sync. Fixed (not sticky) follows the visual viewport on
+   mobile browsers with a collapsing toolbar, where a sticky footer can detach
+   from the bottom edge (#272). The body padding takes the footer's place in
+   the flow. */
+.footer-fixed body {
+    padding-bottom: var(--footer-height, 0px);
+}
+
+.footer-fixed body > footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
 @media (max-width: 480px) {
     footer {
         flex-wrap: wrap;
@@ -87,20 +107,6 @@ footer {
         padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Mirrors .footer-separator-right's tightening below: tighter on the
-       outer side (toward .calendar-box) than the inner side (toward
-       .suggestion-box), same asymmetry as the desktop rule further down,
-       just compressed to keep the row from wrapping at this width. */
-    .footer-separator-left {
-        margin-left: 0.1rem;
-        margin-right: 0.15rem;
-    }
-
-    .footer-separator-right {
-        margin-left: 0.15rem;
-        margin-right: 0.1rem;
-    }
-
     .calendar-box {
         padding-right: 0.25rem;
     }
@@ -108,10 +114,14 @@ footer {
 
 .footer-separator {
     order: 1;
-    align-self: stretch;
-    width: 1px;
+    /* Same height as the footer pills (summary.footer-pill-btn) and
+       vertically centred on them, instead of stretching to the whole row. */
+    align-self: center;
+    height: 2.25rem;
+    width: 2px;
+    border-radius: 1px;
     margin: 0.3rem 0.5rem;
-    background: rgba(237, 233, 254, 0.25);
+    background: rgba(237, 233, 254, 0.35);
 }
 
 /* Sits between .calendar-box (order: 0, default) and .suggestion-box
@@ -150,9 +160,63 @@ footer {
 }
 
 .utility-box summary.footer-pill-btn {
-    /* Icon-only (no label) - smaller than the lightbulb/calendar pills,
-       which pad out around a text label too. */
-    padding: 0.3rem 0.6rem;
+    /* Icon-only pill: wider side padding and a larger icon than before so
+       it is a comfortable tap target, same height as its neighbours via
+       the shared min-height on summary.footer-pill-btn. */
+    padding: 0.3rem 0.85rem;
+}
+
+.utility-box summary.footer-pill-btn svg {
+    width: 1.75em;
+    height: 1.75em;
+}
+
+/* Narrow screens: keep the dividers a comfortable distance from the pills
+   either side of them (these must stay below the base .footer-separator-*
+   rules so they win the cascade). */
+@media (max-width: 480px) {
+    .footer-separator-left {
+        margin-left: 0.3rem;
+        margin-right: 0.4rem;
+    }
+
+    .footer-separator-right {
+        margin-left: 0.4rem;
+        margin-right: 0.3rem;
+    }
+}
+
+/* At 320px the three pills plus both dividers only just fit on one row, so
+   the dividers tighten and the utility pill drops back to its compact size
+   (a wrapped utility pill would also push its popup off-screen). */
+@media (max-width: 360px) {
+    .footer-separator-left {
+        margin-left: 0.1rem;
+        margin-right: 0.15rem;
+    }
+
+    .footer-separator-right {
+        margin-left: 0.15rem;
+        margin-right: 0.1rem;
+    }
+
+    .calendar-box {
+        padding-right: 0;
+    }
+
+    .calendar-box summary.footer-pill-btn,
+    .suggestion-box summary.footer-pill-btn {
+        padding: 0.3rem 0.4rem;
+    }
+
+    .utility-box summary.footer-pill-btn {
+        padding: 0.3rem 0.5rem;
+    }
+
+    .utility-box summary.footer-pill-btn svg {
+        width: 1.5em;
+        height: 1.5em;
+    }
 }
 
 footer a {
@@ -263,6 +327,10 @@ summary.footer-pill-btn {
     cursor: pointer;
     justify-content: center;
     margin-inline: 0;
+    /* One shared height for all three footer pills, so the icon-only
+       utility pill and the dividers line up with the labelled ones. */
+    min-height: 2.25rem;
+    box-sizing: border-box;
 }
 
 summary.footer-pill-btn::-webkit-details-marker {
@@ -325,9 +393,11 @@ summary.footer-pill-btn::-webkit-details-marker {
     right: 0;
     width: max-content;
     max-width: calc(100vw - 1.5rem);
-    align-items: flex-end;
-    gap: 0.3rem;
-    padding: 0.5rem;
+    /* stretch (not flex-end) so every option is as wide as the widest one,
+       with its content left-aligned (see .utility-option). */
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.6rem;
 }
 
 .suggestion-box-panel {
@@ -340,14 +410,15 @@ summary.footer-pill-btn::-webkit-details-marker {
 .utility-option {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.9rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
     border: 2px solid #c4b5fd;
     border-radius: 999px;
     background: #f3e8ff;
     color: #6d28d9;
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0.02em;
     font-family: var(--font-body);
@@ -634,15 +705,20 @@ summary.footer-pill-btn::-webkit-details-marker {
     }
 
     .calendar-option,
-    .utility-option,
     .suggestion-submit {
         font-size: 0.8rem;
     }
 
-    .calendar-option,
-    .utility-option {
+    .calendar-option {
         padding: 0.3rem 0.7rem;
         gap: 0.25rem;
+    }
+
+    /* Bigger than the calendar options on purpose (#237): these are the
+       footer's only links, so they need a comfortable touch target. */
+    .utility-option {
+        font-size: 0.95rem;
+        padding: 0.55rem 1rem;
     }
 
     .suggestion-submit {

@@ -3,7 +3,7 @@
 # commands but not override these; differences go through package.json scripts
 # (here: test:unit:precommit skips tests that need a built dist/).
 remotes:
-  - git_url: https://github.com/taraxvoid/voidflow
-    ref: v1.5.0
-    configs:
-      - lefthook/base.yml
+    - git_url: https://github.com/taraxvoid/voidflow
+      ref: v1.8.0
+      configs:
+          - lefthook/base.yml

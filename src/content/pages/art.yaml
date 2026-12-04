@@ -234,6 +234,21 @@ items:
       street: 2423 N 24th St
       city: Omaha
       neighborhood: North Omaha
+  - name: Future Artifact Studio
+    vanity_slug: futureartifact
+    public: true
+    description: Clay workshops and events around BFF in Benson
+    links:
+      - label: Linktree
+        url: https://linktr.ee/futureartifactstudio
+      - label: Facebook
+        url: https://www.facebook.com/Future-Artifact
+      - label: Instagram
+        url: https://www.instagram.com/future__artifact__studio
+      - label: Class Signup
+        url: https://cal.com/harrison-cook-mxwicd
+    location:
+      neighborhood: Benson
   - name: Benson First Friday
     vanity_slug: benson-first-friday
     public: true
@@ -520,7 +535,7 @@ items:
       - label: Website
         url: https://poetrymenu.com/
     recurring_events:
-      - summary: Poetry Night — Reading Room
+      - summary: Poetry Night - Reading Room
         rrule: FREQ=MONTHLY;BYDAY=1FR
         dtstart: "20251107"
         time: 18:30

@@ -277,6 +277,137 @@ test('a separator divides the calendar and suggestion box pills, even on narrow 
     expect(suggBox.y).toBeCloseTo(calBox.y, 0)
 })
 
+test('footer utility pill and dividers match the other pills, and its menu options are equal-width', async ({
+    page,
+}) => {
+    // Regression test for #237.
+    for (const width of [320, 375, 412]) {
+        await page.setViewportSize({ width, height: 700 })
+        await page.goto('/social/')
+        const label = `at ${width}px`
+
+        const agenda = await page.locator('.calendar-box summary').boundingBox()
+        const utility = await page.locator('#utilityBox summary').boundingBox()
+        // Same height as the labelled pills, and on the same row.
+        expect(
+            Math.abs(utility.height - agenda.height),
+            `utility pill height ${label}`,
+        ).toBeLessThanOrEqual(1.5)
+        expect(
+            Math.abs(
+                utility.y + utility.height / 2 - (agenda.y + agenda.height / 2),
+            ),
+            `utility pill row ${label}`,
+        ).toBeLessThanOrEqual(2)
+
+        for (const side of ['left', 'right']) {
+            const sep = await page
+                .locator(`.footer-separator-${side}`)
+                .boundingBox()
+            expect(
+                Math.abs(sep.height - agenda.height),
+                `${side} divider height ${label}`,
+            ).toBeLessThanOrEqual(1.5)
+        }
+
+        await page.locator('#utilityBox summary').click()
+        const options = page.locator('.utility-option')
+        await expect(options.first()).toBeVisible()
+
+        const boxes = await options.evaluateAll((els) =>
+            els.map((el) => {
+                const { x, width, height } = el.getBoundingClientRect()
+                return { x, width, height }
+            }),
+        )
+        expect(boxes.length).toBeGreaterThan(0)
+        for (const box of boxes) {
+            expect(box.x, `option on-screen ${label}`).toBeGreaterThanOrEqual(0)
+            expect(box.width, `option width ${label}`).toBeCloseTo(
+                boxes[0].width,
+                0,
+            )
+            expect(box.x, `option left edge ${label}`).toBeCloseTo(
+                boxes[0].x,
+                0,
+            )
+            // Comfortable touch target.
+            expect(box.height, `option height ${label}`).toBeGreaterThanOrEqual(
+                40,
+            )
+        }
+    }
+})
+
+test('footer stays pinned to the bottom of the viewport and never covers content', async ({
+    page,
+}) => {
+    // Regression test for #272: the footer used to be position: sticky,
+    // which can detach from the bottom edge on mobile browsers with a
+    // collapsing toolbar. It is now fixed to the viewport (scripts/footerFixed.ts)
+    // with matching space reserved at the end of the page.
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.goto('/social/')
+    const footer = page.getByRole('contentinfo')
+    const viewportHeight = () => page.evaluate(() => window.innerHeight)
+
+    for (const scrollTo of [0, 600, 'bottom', 'up']) {
+        if (scrollTo === 'bottom') {
+            await page.evaluate(() =>
+                window.scrollTo(0, document.documentElement.scrollHeight),
+            )
+        } else if (scrollTo === 'up') {
+            await page.evaluate(() => window.scrollBy(0, -200))
+        } else {
+            await page.evaluate((y) => window.scrollTo(0, y), scrollTo)
+        }
+        const box = await footer.boundingBox()
+        expect(
+            box.y + box.height,
+            `footer bottom edge after scrolling to ${scrollTo}`,
+        ).toBeCloseTo(await viewportHeight(), 0)
+    }
+
+    await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+    )
+    const footerTop = (await footer.boundingBox()).y
+    const mainBottom = (await page.locator('main').boundingBox()).y
+    const mainHeight = (await page.locator('main').boundingBox()).height
+    expect(mainBottom + mainHeight).toBeLessThanOrEqual(footerTop + 1)
+})
+
+test('every tag filter pill, including Online, is visible without horizontal scroll', async ({
+    page,
+}) => {
+    // Regression test for #265: the tag row used to scroll sideways on
+    // narrow screens, which pushed the last pill ("Online") off-screen.
+    for (const width of [320, 360, 375, 412]) {
+        await page.setViewportSize({ width, height: 700 })
+        await page.goto('/social/')
+
+        const pills = page.locator('.filter-pills--tags .filter-pill')
+        const count = await pills.count()
+        expect(count).toBeGreaterThan(0)
+
+        for (let i = 0; i < count; i++) {
+            const box = await pills.nth(i).boundingBox()
+            const label = `pill ${i} at ${width}px`
+            expect(box.x, label).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width, label).toBeLessThanOrEqual(width)
+        }
+
+        await expect(
+            page.locator('.filter-pill[data-filter="online"]'),
+        ).toBeInViewport({ ratio: 1 })
+
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth,
+        )
+        expect(overflow, `page overflow at ${width}px`).toBeLessThanOrEqual(0)
+    }
+})
+
 test('item cards with a location show a location-dot icon', async ({
     page,
 }) => {
