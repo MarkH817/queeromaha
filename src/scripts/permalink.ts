@@ -18,7 +18,7 @@ function initDeepLink(): { category: string; slug: string } | null {
 
 function initTapToggle() {
     const cards = document.querySelectorAll<HTMLElement>(
-        'wa-card.item[data-slug]',
+        '.card.item[data-slug]',
     )
     if (cards.length === 0) return null
 
@@ -113,12 +113,8 @@ function init() {
     if (!controls) return
 
     if (seed) {
-        customElements.whenDefined('wa-card').then(() => {
-            const target = document.getElementById(
-                `${seed.category}-${seed.slug}`,
-            )
-            if (target) controls.activate(target, { scroll: true })
-        })
+        const target = document.getElementById(`${seed.category}-${seed.slug}`)
+        if (target) controls.activate(target, { scroll: true })
     }
 }
 

@@ -157,13 +157,13 @@ describe('astro build', () => {
         expect(headers).toContain('service-doc')
     })
 
-    test('social/index.html contains filter pills and wa-card items', () => {
+    test('social/index.html contains filter pills and card items', () => {
         const html = readFileSync(
             join(ROOT, 'dist', 'social', 'index.html'),
             'utf8',
         )
         expect(html).toContain('filter-pill')
-        expect(html).toContain('wa-card')
+        expect(html).toMatch(/<article[^>]*class="[^"]*\bcard\b[^"]*\bitem\b/)
         expect(html).toContain('data-category')
     })
 

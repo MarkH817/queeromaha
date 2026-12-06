@@ -30,12 +30,14 @@ function initFilters() {
                 !cardMatches(card, activeCategories, activeTags),
             )
         })
+        // Hide a whole category section (heading and list) once none of its
+        // cards match, so no orphaned headings are left on screen.
         document
-            .querySelectorAll<HTMLElement>('[data-category-heading]')
-            .forEach((heading) => {
-                const cat = heading.dataset.categoryHeading || ''
-                heading.classList.toggle(
-                    'is-hidden',
+            .querySelectorAll<HTMLElement>('[data-category-section]')
+            .forEach((section) => {
+                const cat = section.dataset.categorySection || ''
+                section.toggleAttribute(
+                    'hidden',
                     ![...cards].some(
                         (c) =>
                             c.dataset.category === cat &&
@@ -198,8 +200,8 @@ function initFilters() {
     initTags.forEach(activateFilter)
     // setCategory/activateFilter above only re-evaluate cards that match the
     // newly-active filter; this unconditional applyFilters() ensures every
-    // card and section heading reflects the full current filter state (e.g.
-    // a heading whose only visible card was hidden by a tag filter).
+    // card and category section reflects the full current filter state (e.g.
+    // a section whose only visible card was hidden by a tag filter).
     applyFilters()
 }
 

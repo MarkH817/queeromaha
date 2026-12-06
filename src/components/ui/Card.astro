@@ -1,0 +1,134 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'article'> {}
+const { class: className, ...attrs } = Astro.props
+const hasHeaderExtra = Astro.slots.has('header-extra')
+const hasHeader =
+    hasHeaderExtra ||
+    Astro.slots.has('header-icon') ||
+    Astro.slots.has('header')
+const hasFooter = Astro.slots.has('footer') || Astro.slots.has('footer-actions')
+---
+
+<article class:list={["card", className]} {...attrs}>
+  {
+    hasHeader && (
+      <header class="card-header">
+        <slot name="header-icon" />
+        <slot name="header" />
+        {hasHeaderExtra && (
+          <div class="card-header-extras">
+            <slot name="header-extra" />
+          </div>
+        )}
+      </header>
+    )
+  }
+  <div class="card-body">
+    <slot />
+  </div>
+  {
+    hasFooter && (
+      <footer class="card-footer">
+        <slot name="footer" />
+        <slot name="footer-actions" />
+      </footer>
+    )
+  }
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.75rem;
+    isolation: isolate;
+    background-color: #fff;
+    border: 1px solid #e9d5ff;
+    box-shadow:
+      2px 2px 0 #e9d5ff,
+      3px 3px 0 #c4b5fd;
+    @media (prefers-color-scheme: dark) {
+      background-color: #101219;
+      border-color: rgba(196, 181, 253, 0.3);
+      box-shadow:
+        2px 2px 0 rgba(196, 181, 253, 0.15),
+        3px 3px 0 rgba(196, 181, 253, 0.3);
+    }
+  }
+
+  .card-header,
+  .card-body,
+  .card-footer {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .card-header,
+  .card-footer {
+    background-color: #faf5ff;
+    border: 0 solid #f3e8ff;
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--dm-dusk-2);
+      border-color: rgba(196, 181, 253, 0.15);
+    }
+  }
+
+  .card-header,
+  .card-body:first-child {
+    border-start-start-radius: calc(0.75rem - 1px);
+    border-start-end-radius: calc(0.75rem - 1px);
+  }
+  .card-body:last-child,
+  .card-footer {
+    border-end-start-radius: calc(0.75rem - 1px);
+    border-end-end-radius: calc(0.75rem - 1px);
+  }
+
+  .card-header {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    align-items: center;
+    border-bottom-width: 1px;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #6d28d9;
+    @media (prefers-color-scheme: dark) {
+      color: var(--dm-glow);
+    }
+    :global(h2, h3) {
+      font-size: inherit;
+      margin: 0;
+    }
+    .card-header-extras {
+      display: flex;
+      flex-direction: row;
+      gap: 0.25rem;
+      align-items: end;
+    }
+  }
+
+  .card-body {
+    flex-grow: 1;
+    background-color: #ffffff;
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--dm-dusk);
+    }
+    :global(h3) {
+      font-size: 1.05rem;
+      margin-block: 1.5rem 0.5rem;
+      color: #6d28d9;
+      @media (prefers-color-scheme: dark) {
+        color: var(--dm-glow);
+      }
+    }
+    > :global(:first-child) {
+      margin-top: 0;
+    }
+  }
+
+  .card-footer {
+    border-top-width: 1px;
+  }
+</style>
