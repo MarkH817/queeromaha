@@ -32,7 +32,7 @@ jobs:
                   restore-keys: ${{ runner.os }}-bun-
 
             - name: Install dependencies
-              uses: taraxvoid/voidflow/actions/bun-install@6debbf253b3514375d712af47d1007546bd7b79a # v1.5.0
+              uses: taraxvoid/voidflow/actions/bun-install@aebef91b0e55af6eb1252fd69a7986c257364464 # v1.14.0
             - run: bun run build
 
             - name: Check links
