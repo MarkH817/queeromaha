@@ -106,6 +106,18 @@ describe('yaml source files', () => {
                 }
             })
 
+            // Mirrors the itemSchema refinement in src/content.config.ts, which
+            // fails the build; this catches it in the fast data-only run.
+            test('public items have at least one link', () => {
+                for (const item of data.items) {
+                    if (item.public === false) continue
+                    expect(
+                        item.links?.length ?? 0,
+                        `"${item.name}" is public but has no links`,
+                    ).toBeGreaterThan(0)
+                }
+            })
+
             test('location google_maps_url is parseable when present', () => {
                 for (const item of data.items) {
                     if (!item.location?.google_maps_url) continue

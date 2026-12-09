@@ -37,27 +37,35 @@ export const locationSchema = z.object({
     google_maps_url: optionalUrl(),
 })
 
-export const itemSchema = z.object({
-    name: z.string(),
-    public: optionalBoolean(),
-    // Pins the item's permalink slug (/<category>/<vanity_slug>) so it
-    // survives future renames of `name`. Falls back to a slug derived from
-    // `name` when unset.
-    vanity_slug: optionalString(),
-    description: optionalString(),
-    tags: z.array(tagEnum).optional(),
-    links: z
-        .array(
-            z.object({
-                label: z.string(),
-                url: z.url(),
-            }),
-        )
-        .optional(),
-    notes: optionalString(),
-    location: locationSchema.optional(),
-    recurring_events: z.array(recurringEventSchema).optional(),
-})
+export const itemSchema = z
+    .object({
+        name: z.string(),
+        public: optionalBoolean(),
+        // Pins the item's permalink slug (/<category>/<vanity_slug>) so it
+        // survives future renames of `name`. Falls back to a slug derived from
+        // `name` when unset.
+        vanity_slug: optionalString(),
+        description: optionalString(),
+        tags: z.array(tagEnum).optional(),
+        links: z
+            .array(
+                z.object({
+                    label: z.string(),
+                    url: z.url(),
+                }),
+            )
+            .optional(),
+        notes: optionalString(),
+        location: locationSchema.optional(),
+        recurring_events: z.array(recurringEventSchema).optional(),
+    })
+    .refine((item) => item.public === false || (item.links?.length ?? 0) > 0, {
+        // A public listing with no links leaves readers no way to check it out,
+        // so fail the build instead of shipping a dead end. Hidden drafts
+        // (`public: false`) can stay link-less while they're being researched.
+        message: 'public items need at least one link',
+        path: ['links'],
+    })
 
 // Directory pages: structured yaml, no markdown body
 export const directoryPageSchema = z.object({
